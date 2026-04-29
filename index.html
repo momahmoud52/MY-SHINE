@@ -442,9 +442,45 @@
             font-size: 3rem;
             margin-bottom: 20px;
         }
+        #musicBtn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: #e67e22; /* لون برتقالي */
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    cursor: pointer;
+    z-index: 9999;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+#musicBtn:hover { transform: scale(1.1); background: #d35400; }
+
+/* حركة بسيطة عند التشغيل */
+.playing { animation: pulse 1.5s infinite; }
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(230, 126, 34, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(230, 126, 34, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(230, 126, 34, 0); }
+}
     </style>
 </head>
 <body>
+<!-- مشغل الموسيقى -->
+<audio id="romanticAudio" loop>
+    <source src="222222.mpeg" type="audio/mpeg">
+</audio>
+
+<!-- زر التحكم العائم -->
+<div id="musicBtn" onclick="toggleMusic()">
+    <i id="musicIcon" class="fas fa-music"></i>
+</div>
 
     <!-- Custom Cursor Elements -->
     <div id="cursor-dot"></div>
@@ -737,6 +773,32 @@
                 outline.style.borderColor = 'var(--mid-orange)';
             });
         });
+
+        const audio = document.getElementById('romanticAudio');
+const btn = document.getElementById('musicBtn');
+const icon = document.getElementById('musicIcon');
+
+function toggleMusic() {
+    if (audio.paused) {
+        audio.play();
+        icon.className = "fas fa-pause";
+        btn.classList.add('playing');
+    } else {
+        audio.pause();
+        icon.className = "fas fa-music";
+        btn.classList.remove('playing');
+    }
+}
+
+// تشغيل تلقائي عند أول نقرة في الصفحة
+document.addEventListener('click', () => {
+    if (audio.paused) {
+        audio.play();
+        icon.className = "fas fa-pause";
+        btn.classList.add('playing');
+    }
+}, { once: true });
+
     </script>
 </body>
 </html>
