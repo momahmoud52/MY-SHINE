@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Eternal Symphony | Dedicated to My Queen</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:italic,wght@0,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        /* 
+           ========================================
+           CSS VARIABLES & RESET
+           ========================================
+        */
+        :root {
+            --deep-orange: #e65100;
+            --mid-orange: #fb8c00;
+            --light-orange: #ffb74d;
+            --sunset-grad: linear-gradient(135deg, #e65100 0%, #ff8f00 50%, #ffb300 100%);
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-gold: #fff3e0;
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Custom heart cursor */
+        }
+
+        body {
+            background: #0f0c29; /* Dark fallback */
+            background: linear-gradient(to bottom, #2d1b0d, #4d2600, #2d1b0d);
+            color: var(--text-gold);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 
+           ========================================
+           CUSTOM CURSOR
+           ========================================
+        */
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--light-orange);
+            position: fixed;
+            border-radius: 50%;
+            z-index: 10001;
+            pointer-events: none;
+            transition: transform 0.1s;
+        }
+
+        #cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--mid-orange);
+            position: fixed;
+            border-radius: 50%;
+            z-index: 10000;
+            pointer-events: none;
+            transition: 0.15s;
+        }
+
+        /* 
+           ========================================
+           PASSWORD SCREEN (SECURITY)
+           ========================================
+        */
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--sunset-grad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: 1.5s cubic-bezier(0.8, 0, 0.2, 1);
+        }
+
+        .lock-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 3rem;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            box-shadow: var(--shadow);
+            max-width: 450px;
+            width: 90%;
+        }
+
+        .lock-container i {
+            font-size: 4rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .lock-container h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .password-input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .password-input-wrapper input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 50px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-align: center;
+            font-size: 1.2rem;
+            outline: none;
+        }
+
+        .password-input-wrapper input::placeholder { color: rgba(255,255,255,0.7); }
+
+        .unlock-btn {
+            background: white;
+            color: var(--deep-orange);
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 700;
+            letter-spacing: 2px;
+            transition: 0.4s;
+        }
+
+        .unlock-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* 
+           ========================================
+           MAIN HERO SECTION
+           ========================================
+        */
+        #main-wrapper {
+            opacity: 0;
+            visibility: hidden;
+            transition: 2s;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1490730141103-6cac27aaab94?q=80&w=2070') center/cover fixed;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 7rem);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        /* 
+           ========================================
+           SCROLL INDICATOR
+           ========================================
+        */
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0) translateX(-50%);}
+            40% {transform: translateY(-10px) translateX(-50%);}
+            60% {transform: translateY(-5px) translateX(-50%);}
+        }
+
+        /* 
+           ========================================
+           LOVE TIMELINE (CHRONOLOGICAL)
+           ========================================
+        */
+        .timeline-section {
+            padding: 100px 0;
+            position: relative;
+            background: #1a0f00;
+        }
+
+        .timeline-container {
+            max-width: 1100px;
+            margin: auto;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            background: var(--sunset-grad);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            margin-bottom: 100px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(even) { justify-content: flex-start; }
+
+        .timeline-card {
+            width: 45%;
+            padding: 40px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            position: relative;
+            transition: 0.5s;
+        }
+
+        .timeline-card:hover {
+            transform: scale(1.03);
+            border-color: var(--light-orange);
+        }
+
+        .timeline-card h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: var(--mid-orange);
+            margin-bottom: 15px;
+        }
+
+        .timeline-card span {
+            display: block;
+            margin-bottom: 15px;
+            font-style: italic;
+            color: var(--light-orange);
+        }
+
+        /* 
+           ========================================
+           THE VAULT (PHOTO GALLERY)
+           ========================================
+        */
+        .vault-section {
+            padding: 100px 5%;
+            background: #111;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            color: var(--mid-orange);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .gallery-item {
+            height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 1s ease;
+        }
+
+        .gallery-item:hover img { transform: scale(1.2); filter: brightness(0.6); }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(230, 81, 0, 0.4);
+            opacity: 0;
+            transition: 0.5s;
+        }
+
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        /* 
+           ========================================
+           CINEMA OF US (VIDEO SECTION)
+           ========================================
+        */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            padding: 50px 0;
+        }
+
+        .video-card {
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--mid-orange);
+            position: relative;
+        }
+
+        .video-card video {
+            width: 100%;
+            display: block;
+        }
+
+        .video-label {
+            padding: 15px;
+            text-align: center;
+            background: var(--sunset-grad);
+            font-weight: bold;
+        }
+
+        /* 
+           ========================================
+           MELODIES (MUSIC PLAYER)
+           ========================================
+        */
+        .music-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .player-card {
+            width: 320px;
+            background: linear-gradient(145deg, #2d1b0d, #1a0f00);
+            padding: 25px;
+            border-radius: 25px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            box-shadow: 10px 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .player-card i {
+            font-size: 3rem;
+            color: var(--mid-orange);
+            margin-bottom: 20px;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 15px;
+            filter: sepia(1) saturate(5) hue-rotate(-20deg) invert(1);
+        }
+
+        /* 
+           ========================================
+           RESPONSIVENESS
+           ========================================
+        */
+        @media (max-width: 992px) {
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+            .video-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .timeline-container::before { left: 30px; }
+            .timeline-item { justify-content: flex-start; padding-left: 60px; }
+            .timeline-card { width: 100%; }
+            .timeline-item:nth-child(even) { justify-content: flex-start; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .hero-content h1 { font-size: 3.5rem; }
+            .section-header h2 { font-size: 2.5rem; }
+        }
+
+        /* 
+           ========================================
+           ANIMATED BACKGROUND PARTICLES
+           ========================================
+        */
+        #particles-js {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        footer {
+            padding: 80px 20px;
+            text-align: center;
+            background: #000;
+            border-top: 2px solid var(--mid-orange);
+        }
+
+        footer h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor Elements -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-outline"></div>
+
+    <!-- Background Decoration -->
+    <div id="particles-js"></div>
+
+    <!-- Password Screen -->
+    <div id="lock-screen">
+        <div class="lock-container animate__animated animate__fadeInUp">
+            <i class="fas fa-heart"></i>
+            <h2>To My Beloved</h2>
+            <p style="margin-bottom: 20px;">Enter the date or code of our secret sanctuary</p>
+            <div class="password-input-wrapper">
+                <input type="password" id="entry-pass" placeholder="Enter Password...">
+            </div>
+            <button class="unlock-btn" onclick="verifyAccess()">OPEN MY HEART</button>
+            <p id="error-txt" style="color: #ff5252; margin-top: 15px; display: none;">That's not it, try again my love.</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-wrapper">
+        
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1 class="animate__animated animate__zoomIn">Shahin & Aamir</h1>
+                <p class="animate__animated animate__fadeInUp animate__delay-1s">A Love Written in the Stars</p>
+            </div>
+            <div class="scroll-down">
+                <i class="fas fa-chevron-down fa-2x"></i>
+            </div>
+        </section>
+
+        <!-- Timeline -->
+        <section class="timeline-section">
+            <div class="section-header">
+                <h2>Our Love Story</h2>
+            </div>
+           <div class="timeline-container">
+                <!-- Item 1 -->
+                <div class="timeline-item">
+                    <div class="timeline-card">
+                        <h3>The First Encounter</h3>
+                        <p>In that moment when I feel your presence in my soul, I feel your breath as mine the most beautiful thing happens in my life  </p>
+                    </div>
+                </div>
+                <!-- Item 2 -->
+                <div class="timeline-item">
+                    <div class="timeline-card">
+                        <h3>Our First 'I Love You'</h3>
+                        <p>in that first moment when you said , those three words changed my universe forever. You became my home.</p>
+                    </div>
+                </div>
+                <!-- Item 3 -->
+                <div class="timeline-item">
+                    <div class="timeline-card">
+                        <h3>The Big Step</h3>
+                        <p>Walking hand in hand toward a future only we could imagine. Every step felt like a promise fulfilled.</p>
+                    </div>
+                </div>
+                <!-- Item 4 -->
+                <div class="timeline-item">
+                    <div class="timeline-card">
+                        <h3>Our Wedding Day</h3>
+                        <p>The day you wore white and the angels sang. I promised you then, and I promise you now: Forever isn't long enough.</p>
+                    </div>
+                </div>
+                <!-- Item 5 -->
+                <div class="timeline-item">
+                    <div class="timeline-card">
+                        <h3>New Beginnings</h3>
+                        <p>Every day Every month Every year with you is a new chapter of a book I never want to finish. You are my greatest adventure.</p>
+                    </div>
+                </div>
+                <!-- Item 6 -->
+                <div class="timeline-item">
+                    <div class="timeline-card">
+                        <span>Today</span>
+                        <h3>Still You. Always You.</h3>
+                        <p>I look at you and I see everything I ever prayed for. Thank you for being the magic in my reality.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    
+        <!-- The Photo Gallery -->
+        <section class="vault-section">
+            <div class="section-header">
+                <h2>The Photo Vault</h2>
+                <p>Capturing pieces of eternity</p>
+            </div>
+            <div class="gallery-grid">
+                <!-- Add 6 Photos -->
+                <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.10 PM.jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Beautiful Days</h3></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.11 PM (1).jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Summer Vibes</h3></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.11 PM.jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Holding Hands</h3></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.12 PM (1).jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Joyful Smiles</h3></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.12 PM.jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Our Winter</h3></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.13 PM.jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Eternal Love</h3></div>
+                </div>
+
+                 <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.15 PM.jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Ore Love </h3></div>
+                </div>
+
+                 <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.15 PM (1).jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Our Hope</h3></div>
+                </div>
+
+                 <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.14 PM.jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Our Days</h3></div>
+                </div>
+
+                 <div class="gallery-item">
+                    <img src="WhatsApp Image 2026-04-29 at 1.30.14 PM (1).jpeg" alt="">
+                    <div class="gallery-overlay"><h3>Beautiful Life</h3></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Melodies Section -->
+        <section class="vault-section">
+            <div class="section-header">
+                <h2>The Soundtrack of Us</h2>
+                <p>Listen to the songs that define our journey</p>
+            </div>
+            <div class="music-wrapper">
+                <!-- 6 Music Tracks -->
+                <div class="player-card">
+                    <i class="fas fa-compact-disc"></i>
+                    <h4>For My Queen</h4>
+                    <audio controls src="WhatsApp Audio 2026-04-29 at 1.26.03 PM.mpeg"></audio>
+                </div>
+                <div class="player-card">
+                    <i class="fas fa-heart"></i>
+                    <h4>All of Me</h4>
+                    <audio controls src="WhatsApp Audio 2026-04-29 at 1.27.34 PM.mpeg"></audio>
+                </div>
+                <div class="player-card">
+                    <i class="fas fa-music"></i>
+                    <h4>A Thousand Years With You </h4>
+                    <audio controls src="WhatsApp Audio 2026-04-29 at 1.27.47 PM.mpeg"></audio>
+                </div>
+                <div class="player-card">
+                    <i class="fas fa-star"></i>
+                    <h4>Always You </h4>
+                    <audio controls src="WhatsApp Audio 2026-04-29 at 1.28.45 PM.mpeg"></audio>
+                </div>
+                <div class="player-card">
+                    <i class="fas fa-moon"></i>
+                    <h4>love You Forever</h4>
+                    <audio controls src="WhatsApp Audio 2026-04-29 at 1.28.46 PM.mpeg"></audio>
+                </div>
+                <div class="player-card">
+                    <i class="fas fa-infinity"></i>
+                    <h4>Listen To Our Story</h4>
+                    <audio controls src="WhatsApp Audio 2026-04-29 at 1.29.32 PM.mpeg"></audio>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <h2>To my soulmate, my wife.</h2>
+            <p>Every pixel of this site was built with the love you gave me.</p>
+            <div style="margin-top: 30px; color: var(--mid-orange);">
+                <i class="fas fa-heart"></i> Forever Aamir
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Logic Scripts -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // 1. Password Protection Logic
+        function verifyAccess() {
+            const pass = document.getElementById('entry-pass').value;
+            const correctPass = "2122"; // Change to your secret password
+            
+            if(pass === correctPass) {
+                const lock = document.getElementById('lock-screen');
+                const main = document.getElementById('main-wrapper');
+                
+                lock.style.transform = "translateY(-100%)";
+                setTimeout(() => {
+                    lock.style.display = "none";
+                    main.style.opacity = "1";
+                    main.style.visibility = "visible";
+                    initParticles(); // Start particles only after login
+                }, 1000);
+            } else {
+                const err = document.getElementById('error-txt');
+                err.style.display = "block";
+                err.classList.add('animate__animated', 'animate__shakeX');
+                setTimeout(() => err.classList.remove('animate__shakeX'), 1000);
+            }
+        }
+
+        // 2. Custom Cursor Logic
+        const dot = document.getElementById('cursor-dot');
+        const outline = document.getElementById('cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            dot.style.left = `${posX}px`;
+            dot.style.top = `${posY}px`;
+
+            outline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // 3. Scroll Reveal Logic
+        window.addEventListener('scroll', () => {
+            const cards = document.querySelectorAll('.timeline-card, .gallery-item, .player-card');
+            cards.forEach(card => {
+                const cardTop = card.getBoundingClientRect().top;
+                if(cardTop < window.innerHeight - 100) {
+                    card.style.opacity = "1";
+                    card.classList.add('animate__animated', 'animate__fadeInUp');
+                }
+            });
+        });
+
+        // 4. Background Particles (Romantic Floating Hearts/Stars)
+        function initParticles() {
+            particlesJS("particles-js", {
+                "particles": {
+                    "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                    "color": { "value": "#fb8c00" },
+                    "shape": { "type": "heart" },
+                    "opacity": { "value": 0.5, "random": true },
+                    "size": { "value": 5, "random": true },
+                    "line_linked": { "enable": false },
+                    "move": {
+                        "enable": true,
+                        "speed": 2,
+                        "direction": "top",
+                        "random": true,
+                        "straight": false,
+                        "out_mode": "out",
+                        "bounce": false,
+                    }
+                },
+                "interactivity": {
+                    "detect_on": "canvas",
+                    "events": { "onhover": { "enable": true, "mode": "bubble" } },
+                    "modes": { "bubble": { "distance": 200, "size": 10, "duration": 2, "opacity": 0.8, "speed": 3 } }
+                },
+                "retina_detect": true
+            });
+        }
+
+        // 5. Advanced Interactive Hover Effects
+        const interactiveElements = document.querySelectorAll('button, a, input, audio, video');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                outline.style.transform = 'scale(2)';
+                outline.style.borderColor = 'white';
+            });
+            el.addEventListener('mouseleave', () => {
+                outline.style.transform = 'scale(1)';
+                outline.style.borderColor = 'var(--mid-orange)';
+            });
+        });
+    </script>
+</body>
+</html>
